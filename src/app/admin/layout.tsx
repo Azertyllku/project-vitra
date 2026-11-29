@@ -17,7 +17,13 @@ export default async function AdminLayout({ children }: { children: React.ReactN
       title: group.title,
       items: [...group.keys.map((key) => ({ label: ENTITIES[key].plural, href: `/admin/${key}` })), ...(group.links ?? [])],
     })),
-    { title: 'Outils', items: [{ label: 'Import CSV', href: '/admin/import' }] },
+    {
+      title: 'Outils',
+      items: [
+        { label: 'Import CSV', href: '/admin/import' },
+        { label: 'Synchronisation PandaScore', href: '/admin/synchronisation' },
+      ],
+    },
   ];
 
   return (
