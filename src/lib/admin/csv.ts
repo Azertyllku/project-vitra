@@ -1,4 +1,4 @@
-import { parisInputToIso } from './time';
+import { parisInputToIso } from './time.ts';
 
 export const slugify = (value: string) =>
   value.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 60);
@@ -53,9 +53,12 @@ export function parseCsv(raw: string): ParsedCsv {
   return { headers, rows, error: null };
 }
 
-/** Date seule « AAAA-MM-JJ » valide, sinon null. */
+/** Date seule « AAAA-MM-JJ » existante, sinon null. */
 export function toDate(value: string): string | null {
-  return /^\d{4}-\d{2}-\d{2}$/.test(value) && !Number.isNaN(Date.parse(value)) ? value : null;
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) return null;
+  const date = new Date(`${value}T00:00:00Z`);
+  // Aller-retour : refuse les dates inexistantes (30 février, 31 avril) que Date.parse « corrige » silencieusement.
+  return !Number.isNaN(date.getTime()) && date.toISOString().slice(0, 10) === value ? value : null;
 }
 
 /** Instant ISO depuis « AAAA-MM-JJ HH:mm » (heure de Paris), « AAAA-MM-JJ » (minuit à Paris) ou une date avec fuseau (Z, +01:00). */
@@ -67,7 +70,7 @@ export function toInstant(value: string): string | null {
     return Number.isNaN(date.getTime()) ? null : date.toISOString();
   }
   const local = /^(\d{4}-\d{2}-\d{2})[T ](\d{2}:\d{2})(?::\d{2})?$/.exec(v);
-  if (local) return parisInputToIso(`${local[1]}T${local[2]}`);
+  if (local && toDate(local[1])) return parisInputToIso(`${local[1]}T${local[2]}`);
   if (toDate(v)) return parisInputToIso(`${v}T00:00`);
   return null;
 }

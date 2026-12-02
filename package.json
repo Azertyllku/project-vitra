@@ -8,6 +8,8 @@
     "start": "next start",
     "lint": "next lint",
     "typecheck": "tsc --noEmit",
+    "test": "node --experimental-strip-types --test \"src/**/*.test.ts\"",
+    "check": "npm run typecheck && npm run test",
     "db:types": "supabase gen types typescript --project-id ugkgaqsxbyxzuoumilkm --schema public > src/types/database.ts"
   },
   "dependencies": {
